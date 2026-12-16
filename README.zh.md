@@ -144,3 +144,7 @@ onRequest方法:
 - 修复代码中的bug
 - 支持自定义主控缓存
 - 开放获取swoole对象的方法
+
+## TARS v1 Push Callback
+
+使用 TARSProtocol 的 `$protocol->packPush($notice, 'onNotice')` 将生成的 TARS_Struct 对象或原始字节编码为请求号为 0 的完整帧。应用负责订阅鉴权、将完整帧写入对应的 TCP 连接、发送普通 RPC 响应和清理断开连接。
