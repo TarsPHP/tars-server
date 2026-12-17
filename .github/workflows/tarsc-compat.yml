@@ -1,0 +1,46 @@
+name: tarsc compatibility
+on:
+  push:
+    branches: [codex/tarsc-v1]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          coverage: none
+      - uses: actions/checkout@v4
+        with:
+          repository: TarsPHP/tars-extension
+          ref: d817b594e6ff524fbd26d20da22ef73690c74757
+          path: .ci/extension
+          persist-credentials: false
+      - name: Build phptars
+        working-directory: .ci/extension
+        run: |
+          phpize
+          ./configure
+          make -j2
+          echo "PHPTARS=$PWD/modules/phptars.so" >> "$GITHUB_ENV"
+      - name: Verify compatibility
+        shell: bash
+        run: |
+          php -d extension="$PHPTARS" <<'PHP'
+          <?php
+          require 'src/protocol/Protocol.php';
+          require 'src/protocol/TARSProtocol.php';
+          $protocol = new Tars\protocol\TARSProtocol();
+          foreach (['', 'onPush'] as $method) {
+              $expected = TUPAPI::encodeRspPacket(1, 0, 0, 0, 0, '', ['hello'], $method === '' ? [] : ['TARS_FUNC' => $method]);
+              if ($expected !== $protocol->packPush('hello', $method)) exit(1);
+          }
+          PHP
