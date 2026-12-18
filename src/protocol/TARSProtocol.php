@@ -15,6 +15,17 @@ use Tars\route\Route;
 
 class TARSProtocol implements Protocol
 {
+    /** Send the resulting frame on the subscribed TCP session, independently of its RPC reply. */
+    public function packPush($payload, $method = '')
+    {
+        if ($payload instanceof \TARS_Struct) {
+            // Remove the tag-0 STRUCT_BEGIN and STRUCT_END around the IDL fields.
+            $payload = substr(\TUPAPI::putStruct(0, $payload, 1), 1, -1);
+        }
+        $status = $method === '' ? [] : ['TARS_FUNC' => $method];
+        return \TUPAPI::encodeRspPacket(1, 0, 0, 0, 0, '', [$payload], $status);
+    }
+
     //tars统一使用version 5，如果你使用257注意修改
     const JSON_VERSION = 5;
 

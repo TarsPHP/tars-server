@@ -269,3 +269,7 @@ Changelog
 -Support custom master cache
 
 -Open access to swoole objects
+
+## TARS v1 Push Callback
+
+Use `$protocol->packPush($notice, 'onNotice')` on TARSProtocol to encode an ID-zero response from a generated TARS_Struct or raw bytes. Write the entire returned frame to the subscribed TCP connection. Keep the regular RPC response separate. Session authorization and removal on disconnect are the responsibility of the application.
